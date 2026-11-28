@@ -16,8 +16,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest runners already include the Android SDK (ANDROID_SDK_ROOT is set),
+      # so no separate SDK-setup step is needed.
 
       - name: Provision Gradle 8.2
         uses: gradle/actions/setup-gradle@v3
