@@ -44,21 +44,24 @@ class OverlayService : Service() {
             showCard(sampleHtml(), 10_000L)
             return START_STICKY
         }
-        val ip = getSharedPreferences("guardtv", MODE_PRIVATE).getString("ip", null)
+        val sp = getSharedPreferences("guardtv", MODE_PRIVATE)
+        val ip = sp.getString("ip", null)
+        val code = sp.getString("code", "") ?: ""
         if (ip.isNullOrBlank()) { stopSelf(); return START_NOT_STICKY }
         if (thread == null) {
             running = true
-            thread = Thread { listen(ip) }.also { it.start() }
+            thread = Thread { listen(ip, code) }.also { it.start() }
         }
         return START_STICKY
     }
 
     // ---- SSE listener (reconnects on drop) ----
-    private fun listen(ip: String) {
+    private fun listen(ip: String, code: String) {
         val base = "http://$ip:$PORT"
+        val eventsUrl = if (code.isBlank()) "$base/events" else "$base/events?t=$code"
         while (running) {
             try {
-                val c = URL("$base/events").openConnection() as HttpURLConnection
+                val c = URL(eventsUrl).openConnection() as HttpURLConnection
                 c.connectTimeout = 5000; c.readTimeout = 0
                 c.setRequestProperty("Accept", "text/event-stream")
                 val reader = c.inputStream.bufferedReader()

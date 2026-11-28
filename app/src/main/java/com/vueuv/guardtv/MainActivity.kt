@@ -24,6 +24,7 @@ import java.net.URL
 class MainActivity : AppCompatActivity() {
 
     private lateinit var ipField: EditText
+    private lateinit var codeField: EditText
     private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +54,15 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(ipField, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        codeField = EditText(this).apply {
+            setText(sp.getString("code", ""))
+            hint = "Pairing code (leave blank if none)"
+            inputType = InputType.TYPE_CLASS_TEXT
+            setTextColor(Color.WHITE); textSize = 20f
+            isFocusable = true; isFocusableInTouchMode = true
+        }
+        root.addView(codeField, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
         val canDraw = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
         status = label(
             if (canDraw) "Overlay permission: granted ✓" else "Overlay permission: not reported — will try anyway",
@@ -65,7 +75,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 val ip = ipField.text.toString().trim()
                 if (ip.isEmpty()) { toast("Enter the box IP first"); return@setOnClickListener }
-                sp.edit().putString("ip", ip).apply()
+                sp.edit().putString("ip", ip).putString("code", codeField.text.toString().trim()).apply()
                 startSvc(null)
                 toast("Connecting to $ip…")
                 probe(ip)
