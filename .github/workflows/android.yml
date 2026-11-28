@@ -4,6 +4,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,9 +19,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # ubuntu-latest runners already include the Android SDK (ANDROID_SDK_ROOT is set),
-      # so no separate SDK-setup step is needed.
-
       - name: Provision Gradle 8.2
         uses: gradle/actions/setup-gradle@v3
         with:
@@ -27,9 +27,16 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: guard-tv-test-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK as a direct-download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Guard TV test APK (latest)
+          files: app/build/outputs/apk/debug/app-debug.apk
