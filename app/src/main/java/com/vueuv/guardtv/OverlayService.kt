@@ -98,7 +98,11 @@ class OverlayService : Service() {
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             x = dp(24); y = 0
         }
-        try { wm.addView(box, lp); card = box } catch (e: Exception) { /* overlay refused */ }
+        try {
+            wm.addView(box, lp); card = box
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(this, "Overlay blocked by the system", android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun removeCard() {
